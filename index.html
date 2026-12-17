@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Why Do Cats Purr? An Explorable</title>
+  <meta name="description" content="An interactive explanation of how and why cats purr. Pet the cat, tune its vocal folds, decode purrs and sort the cats that purr from the cats that roar." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Source+Serif+4:ital,wght@0,400;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M15 40 L25 8 L45 30 L55 30 L75 8 L85 40 Q90 85 50 90 Q10 85 15 40Z' fill='%23e0853a'/></svg>" />
+</head>
+<body>
+
+  <!-- Sound switch, always visible in the top corner.
+       Browsers only allow audio after the visitor clicks something,
+       so sound starts OFF and this button turns it on. -->
+  <button id="soundToggle" class="sound-toggle" aria-pressed="false">
+    <span class="dot"></span><span class="label">Sound off</span>
+  </button>
+
+  <!-- ============ INTRO ============ -->
+  <header class="hero">
+    <p class="kicker">An explorable explanation</p>
+    <h1>Why do cats <em>purr</em>?</h1>
+    <p class="lede">
+      Everyone "knows" cats purr because they're happy. But cats also purr at
+      the vet, when they're hurt, and when they want breakfast at 6&nbsp;a.m.
+      And how does such a small animal make such a <em>deep</em> sound at all?
+      Let's find out by playing with it.
+    </p>
+
+    <figure class="pet-stage">
+      <!-- The cat is drawn with SVG shapes (no images).
+           js/cat.js watches the pointer moving over it. -->
+      <svg id="cat" viewBox="0 0 400 260" role="img" aria-label="A ginger cat lying down. Stroke it to make it purr.">
+        <g id="catBody">
+          <!-- tail -->
+          <path class="fur" d="M330 205 C 385 200, 390 150, 360 130" fill="none" stroke-width="18" stroke-linecap="round"/>
+          <!-- body (a loaf shape) -->
+          <ellipse class="fur" cx="230" cy="190" rx="115" ry="58"/>
+          <!-- stripes on the back -->
+          <path class="stripe" d="M200 136 q 8 20 0 34"/>
+          <path class="stripe" d="M230 133 q 8 22 0 36"/>
+          <path class="stripe" d="M260 136 q 8 20 0 34"/>
+          <path class="stripe" d="M290 145 q 6 16 0 28"/>
+          <!-- front paws -->
+          <ellipse class="fur-light" cx="130" cy="240" rx="26" ry="11"/>
+          <ellipse class="fur-light" cx="178" cy="244" rx="26" ry="11"/>
+          <!-- head -->
+          <g id="catHead">
+            <path class="fur" d="M78 92 L 90 40 L 122 78 Z"/>
+            <path class="fur" d="M150 76 L 178 38 L 186 92 Z"/>
+            <path class="ear-in" d="M88 80 L 94 54 L 112 76 Z"/>
+            <path class="ear-in" d="M160 74 L 176 52 L 178 84 Z"/>
+            <ellipse class="fur" cx="133" cy="128" rx="66" ry="56"/>
+            <ellipse class="fur-light" cx="133" cy="150" rx="38" ry="26"/>
+            <!-- eyes: open version and closed version, cat.js swaps them -->
+            <g id="eyesOpen">
+              <ellipse class="eye" cx="108" cy="120" rx="10" ry="12"/>
+              <ellipse class="eye" cx="158" cy="120" rx="10" ry="12"/>
+              <ellipse class="pupil" cx="108" cy="121" rx="3.5" ry="9"/>
+              <ellipse class="pupil" cx="158" cy="121" rx="3.5" ry="9"/>
+            </g>
+            <g id="eyesClosed" style="display:none">
+              <path class="lid" d="M97 121 q 11 9 22 0"/>
+              <path class="lid" d="M147 121 q 11 9 22 0"/>
+            </g>
+            <path class="nose" d="M127 140 h12 l-6 7 z"/>
+            <path class="mouth" d="M133 147 q -6 8 -13 4 M133 147 q 6 8 13 4"/>
+            <g class="whiskers">
+              <path d="M98 148 L 50 140"/><path d="M98 154 L 52 158"/>
+              <path d="M168 148 L 216 140"/><path d="M168 154 L 214 158"/>
+            </g>
+          </g>
+        </g>
+        <!-- floating "rrr" letters get added here by cat.js -->
+        <g id="purrBubbles"></g>
+      </svg>
+      <figcaption>
+        <strong>Stroke the cat</strong> (move your mouse or finger slowly along its back).
+        <div class="meter" aria-hidden="true"><div id="happyBar" class="meter-fill"></div></div>
+        <span id="catStatus" class="status">The cat is ignoring you.</span>
+      </figcaption>
+    </figure>
+    <p class="hint">Tip: turn the <b>sound on</b> (top right) and use headphones. The purr is very low and tiny phone speakers struggle with it.</p>
+  </header>
+
+  <main>
+
+    <!-- ============ CHAPTER 1: WHAT A PURR IS ============ -->
+    <section class="chapter" id="ch1">
+      <p class="chapter-num">Chapter 1</p>
+      <h2>A purr is a very fast <em>click&nbsp;click&nbsp;click</em></h2>
+      <p>
+        A purr isn't one smooth hum. It's a train of tiny bursts of sound, one
+        every time the cat's voice box snaps open and shut. These bursts come so
+        fast that your ears blend them into a rumble.
+      </p>
+      <p>
+        Slide the dial to change how many bursts happen per second. The graph shows a
+        fifth of a second of sound. Try to count the bursts.
+      </p>
+
+      <div class="widget">
+        <canvas id="waveCanvas" width="900" height="200" aria-label="Purr waveform"></canvas>
+        <div class="controls">
+          <label for="rateSlider">Bursts per second: <span id="rateValue" class="num">25</span> Hz</label>
+          <input type="range" id="rateSlider" min="5" max="120" step="1" value="25" />
+          <div class="btn-row">
+            <button class="btn" id="purrPlayBtn">Play this purr</button>
+            <button class="btn ghost" data-rate="25">Real cat (≈25)</button>
+            <button class="btn ghost" data-rate="5">Slow it down (5)</button>
+            <button class="btn ghost" data-rate="100">Speed it up (100)</button>
+          </div>
+          <p id="rateComment" class="comment"></p>
+        </div>
+        <div class="breath">
+          <span>Cat is breathing</span>
+          <span id="breathArrow" class="breath-arrow">out ↑</span>
+          <span class="small">The purr keeps going in <b>both</b> directions.</span>
+        </div>
+      </div>
+
+      <p>
+        A house cat's purr beats about <b>20–30 times every second</b>. That's
+        about 25&nbsp;Hz ("hertz" just means "times per second"). The purr's
+        overtones reach higher, up to about 150&nbsp;Hz, but the basic beat sits
+        far below a man's speaking voice, which is usually above 85&nbsp;Hz.
+      </p>
+      <aside class="try">
+        <b>Try this yourself:</b> hum, then keep humming while you breathe <em>in</em>.
+        It's hard! Humans mostly make sound while breathing out. Cats keep purring on
+        both the in-breath and the out-breath, which is why a purr can go on and on
+        without a break.
+      </aside>
+    </section>
+
+    <!-- ============ CHAPTER 2: HOW SUCH A SMALL ANIMAL MAKES SUCH A LOW SOUND ============ -->
+    <section class="chapter" id="ch2">
+      <p class="chapter-num">Chapter 2</p>
+      <h2>The puzzle: a tiny voice box with a giant's pitch</h2>
+      <p>
+        Inside the throat are two flaps called <b>vocal folds</b>. Air pushes them
+        apart, they spring back together, and every flap makes one burst of sound.
+        Normally, <b>short</b> and <b>light</b> folds flap fast (high voice) and
+        <b>long</b>, <b>heavy</b> folds flap slowly (low voice). That's why a
+        violin sounds higher than a double bass.
+      </p>
+      <p>
+        A cat's vocal folds are only a few millimetres long, so they <em>should</em>
+        make high sounds, like a meow. <b>Your challenge:</b> get this
+        cat-sized voice box down into the purr zone (20–30&nbsp;Hz).
+      </p>
+
+      <div class="widget fold-widget">
+        <div class="fold-view">
+          <canvas id="foldCanvas" width="500" height="320" aria-label="Top view of two vocal folds opening and closing"></canvas>
+          <p class="small center">Looking down the throat at the two vocal folds. <span id="slowNote"></span></p>
+        </div>
+        <div class="controls">
+          <label for="lengthSlider">Fold length: <span id="lengthValue" class="num">5</span> mm
+            <span id="lengthLock" class="tag">locked to cat size</span></label>
+          <input type="range" id="lengthSlider" min="3" max="22" step="0.5" value="5" disabled />
+          <label class="check"><input type="checkbox" id="unlockLength" /> Let me cheat and make the cat's throat bigger</label>
+
+          <label for="tensionSlider">Tightness (how hard muscles stretch the folds): <span id="tensionValue" class="num">100</span>%</label>
+          <input type="range" id="tensionSlider" min="20" max="100" step="1" value="100" />
+
+          <label for="padSlider" id="padLabel" class="locked">Fold pads: <span id="padValue" class="num">0</span></label>
+          <input type="range" id="padSlider" min="0" max="150" step="1" value="0" disabled />
+
+          <div class="freq-out">
+            <span>Flaps per second:</span>
+            <span id="foldFreq" class="big-num">600</span><span class="unit">Hz</span>
+          </div>
+          <div id="freqBar" class="freq-bar" aria-hidden="true">
+            <div class="zone purr-zone" title="Purr zone"></div>
+            <div class="zone human-zone" title="Deep human voice"></div>
+            <div class="zone meow-zone" title="Meow"></div>
+            <div id="freqMarker" class="freq-marker"></div>
+          </div>
+          <div class="freq-labels small"><span>15 Hz</span><span>purr</span><span>deep human voice</span><span>meow</span><span>1500 Hz</span></div>
+          <button class="btn" id="foldPlayBtn">Hear these folds</button>
+          <p id="foldComment" class="comment"></p>
+        </div>
+      </div>
+      <p class="small note">This is a simplified toy model. Real vocal folds are more complicated, but the pattern holds: longer, heavier and looser folds vibrate more slowly.</p>
+
+      <div id="padReveal" class="reveal" hidden>
+        <h3>Cats have built-in weights</h3>
+        <p>
+          In 2023, voice scientist Christian Herbst and his team at the University of
+          Vienna looked inside cat voice boxes and found <b>pads of connective tissue up
+          to 4&nbsp;mm wide built into the vocal folds</b>. Extra mass makes the folds
+          flap slowly, just as your pad slider did, without the cat needing a bigger throat.
+          The slow, rattly flapping is a lot like human <b>"vocal fry"</b>, the creaky
+          sound some people make at the very bottom of their voice. (The "Hear these
+          folds" button at a low setting sounds just like it.)
+        </p>
+      </div>
+
+      <h3>Does the brain run the purr?</h3>
+      <p>
+        For about 50 years, scientists thought the brain worked like a metronome,
+        firing the throat muscles 20–30 times a second to squeeze the folds shut
+        each beat. If that's true, a voice box with no brain attached couldn't purr.
+      </p>
+      <p>
+        Herbst's team tested this. They took voice boxes removed from cats that
+        had died, mounted them in the lab and blew air through them.
+        No brain, no nerves, no muscle signals.
+      </p>
+      <div class="widget predict" id="predictBox">
+        <p><b>Predict:</b> what happened?</p>
+        <div class="btn-row">
+          <button class="btn" data-guess="no">Silence. No brain, no purr.</button>
+          <button class="btn" data-guess="squeak">Only high squeaks</button>
+          <button class="btn" data-guess="yes">They purred anyway</button>
+        </div>
+        <p id="predictResult" class="comment"></p>
+      </div>
+    </section>
+
+    <!-- ============ CHAPTER 3: PURR DETECTIVE ============ -->
+    <section class="chapter" id="ch3">
+      <p class="chapter-num">Chapter 3</p>
+      <h2>Purr detective: what is this cat saying?</h2>
+      <p>
+        Now for the real question: <em>why</em>. Here are six real situations where cats
+        purr. For each one, guess what the purr is <b>for</b>.
+      </p>
+      <div class="widget" id="detective">
+        <div class="case-head">
+          <span id="caseCount" class="tag">Case 1 of 6</span>
+          <span id="caseScore" class="tag">Score: 0</span>
+        </div>
+        <p id="caseText" class="case-text"></p>
+        <div id="caseOptions" class="options"></div>
+        <p id="caseFeedback" class="comment"></p>
+        <button class="btn" id="nextCase" hidden>Next case →</button>
+      </div>
+    </section>
+
+    <!-- ============ CHAPTER 4: SOLICITATION PURR ============ -->
+    <section class="chapter" id="ch4">
+      <p class="chapter-num">Chapter 4</p>
+      <h2>The breakfast purr: a cry hidden inside</h2>
+      <p>
+        Some cat owners noticed that their cats purr <em>differently</em> when
+        they want food, and that this purr is weirdly hard to ignore. In 2009,
+        Karen McComb, a scientist at the University of Sussex, tested it.
+      </p>
+      <p>
+        Mix a high-pitched "cry" into a normal purr and listen. At what point does
+        it start to feel like the cat <em>needs</em> something?
+      </p>
+      <div class="widget">
+        <canvas id="mixCanvas" width="900" height="160" aria-label="Spectrum showing the low purr and the high cry"></canvas>
+        <div class="controls">
+          <label for="crySlider">Hidden cry: <span id="cryValue" class="num">0</span>%</label>
+          <input type="range" id="crySlider" min="0" max="100" step="1" value="0" />
+          <button class="btn" id="mixPlayBtn">Play</button>
+          <p class="small">Rate how urgent it sounds to you:</p>
+          <div class="btn-row" id="urgencyRow">
+            <button class="btn ghost" data-u="1">Relaxed</button>
+            <button class="btn ghost" data-u="2">A bit needy</button>
+            <button class="btn ghost" data-u="3">FEED ME NOW</button>
+          </div>
+          <p id="mixComment" class="comment"></p>
+        </div>
+      </div>
+      <p>
+        McComb's team recorded 10 cats purring, some while asking for food and
+        some not. They played the recordings, at equal volume, to 50 people.
+        Listeners rated the food-asking purrs as <b>more urgent and less pleasant</b>,
+        even people who had never owned a cat. When the team edited the cry out of
+        the recordings, the urgency went down.
+      </p>
+      <p>
+        McComb thinks the cry may work because it's similar to a <b>baby's cry</b>,
+        a sound humans are wired to respond to. And a purr is quieter than a full
+        meow, so the cat is less likely to get shut out of the bedroom.
+      </p>
+    </section>
+
+    <!-- ============ CHAPTER 5: HEALING? ============ -->
+    <section class="chapter" id="ch5">
+      <p class="chapter-num">Chapter 5</p>
+      <h2>Can a purr heal bones? (Maybe. Nobody knows yet.)</h2>
+      <p>
+        Here's the strangest part. Purring uses energy, yet cats purr when they're
+        injured, stressed, or even dying. Why spend energy then?
+      </p>
+      <p>
+        One idea comes from bioacoustics researcher Elizabeth von Muggenthaler. She
+        recorded purrs from several kinds of cats and noticed that their strongest
+        frequencies landed in the same range that <b>vibration studies</b> have
+        linked to stronger bones and faster healing.
+      </p>
+      <div class="widget">
+        <canvas id="healCanvas" width="900" height="180" aria-label="Frequency chart comparing purr frequencies with vibration therapy frequencies"></canvas>
+        <div class="controls">
+          <label class="check"><input type="checkbox" id="showPurrBand" checked /> Frequencies in cat purrs (about 25–150 Hz)</label>
+          <label class="check"><input type="checkbox" id="showBoneBand" /> Frequencies linked to bone strength in vibration studies (strongest around 25 and 50 Hz)</label>
+          <p class="small">How sure should we be that purring heals cats?</p>
+          <div class="btn-row" id="evidenceRow">
+            <button class="btn ghost" data-e="proven">Proven fact</button>
+            <button class="btn ghost" data-e="maybe">Interesting, but unproven</button>
+            <button class="btn ghost" data-e="myth">Total myth</button>
+          </div>
+          <p id="evidenceComment" class="comment"></p>
+        </div>
+      </div>
+      <p>
+        Veterinary scientist Leslie Lyons has suggested another angle. Cats spend
+        huge parts of the day resting, so purring might be a <b>low-energy way to
+        keep bones and muscles stimulated</b> while lying still. Remember: a
+        matching frequency is a <em>clue</em>, not proof. Nobody has yet shown that a
+        cat's purr actually repairs its own bones.
+      </p>
+    </section>
+
+    <!-- ============ CHAPTER 6: PURR OR ROAR ============ -->
+    <section class="chapter" id="ch6">
+      <p class="chapter-num">Chapter 6</p>
+      <h2>Purr or roar?</h2>
+      <p>
+        Not every cat purrs. Tap each cat to put it in the box you think is right,
+        then check your answers.
+      </p>
+      <div class="widget" id="sorter">
+        <div class="bins">
+          <div class="bin" data-bin="purr"><h4>Purrs</h4><div class="bin-items"></div></div>
+          <div class="bin" data-bin="unsorted"><h4>Not sorted yet</h4><div class="bin-items"></div></div>
+          <div class="bin" data-bin="roar"><h4>Roars</h4><div class="bin-items"></div></div>
+        </div>
+        <div class="btn-row center">
+          <button class="btn" id="checkSort">Check my answers</button>
+        </div>
+        <p id="sortComment" class="comment"></p>
+      </div>
+
+      <div id="hyoidReveal" class="reveal" hidden>
+        <h3>It might come down to one small throat bone</h3>
+        <svg class="hyoid" viewBox="0 0 600 170" aria-label="Diagram: purring cats have a chain of solid bones; roaring cats have a stretchy ligament.">
+          <text x="150" y="22" text-anchor="middle" class="svg-label">Purring cat</text>
+          <text x="450" y="22" text-anchor="middle" class="svg-label">Roaring cat</text>
+          <!-- Purring cat: a chain of solid bone pieces -->
+          <g class="bone">
+            <rect x="60" y="45" width="36" height="14" rx="7"/>
+            <rect x="98" y="60" width="36" height="14" rx="7"/>
+            <rect x="136" y="75" width="36" height="14" rx="7"/>
+            <rect x="174" y="90" width="36" height="14" rx="7"/>
+          </g>
+          <circle cx="225" cy="125" r="18" class="larynx"/>
+          <text x="225" y="160" text-anchor="middle" class="svg-small">voice box</text>
+          <text x="80" y="110" class="svg-small">all bone</text>
+          <!-- Roaring cat: a bone, then a stretchy ligament -->
+          <rect x="360" y="45" width="36" height="14" rx="7" class="bone-solo"/>
+          <path d="M398 52 C 420 60, 430 95, 450 90 S 480 115, 505 112" class="ligament"/>
+          <circle cx="525" cy="128" r="22" class="larynx"/>
+          <text x="525" y="166" text-anchor="middle" class="svg-small">voice box</text>
+          <text x="410" y="125" class="svg-small">stretchy part</text>
+        </svg>
+        <p>
+          The <b>hyoid</b> is a set of small bones that holds up the tongue and voice box.
+          In cats that purr, it's <b>all bone</b>. In lions, tigers, jaguars and leopards,
+          part of it is a <b>stretchy ligament</b>, which lets the voice box drop lower and
+          helps them roar.
+        </p>
+        <p>
+          But the <b>snow leopard</b> breaks the rule. It has the stretchy hyoid of a
+          roaring cat, but it purrs and has never been heard to roar. So scientists still
+          debate whether the hyoid really decides it. There's also some evidence that
+          roaring cats may purr as cubs while suckling.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ ANSWER ============ -->
+    <section class="chapter answer" id="answer">
+      <p class="chapter-num">The answer</p>
+      <h2>So… why <em>do</em> cats purr?</h2>
+      <p>There isn't one reason. A purr is more like a human smile: it can mean many different things.</p>
+      <div class="cards">
+        <div class="card"><h4>To say "I'm here"</h4><p>Kittens are born blind and deaf, but they start purring within a few days. While nursing, purring keeps kittens and their mother connected.</p></div>
+        <div class="card"><h4>To bond</h4><p>Grown cats purr while being stroked, relaxing, or eating. It's a friendly, "all is well" signal.</p></div>
+        <div class="card"><h4>To calm down</h4><p>Cats purr when scared, at the vet, or in pain. It may help them soothe themselves.</p></div>
+        <div class="card"><h4>To ask for things</h4><p>The "breakfast purr" hides a cry inside that humans find hard to ignore.</p></div>
+        <div class="card maybe"><h4>Maybe to heal?</h4><p>Purr frequencies overlap with frequencies that help bones in vibration therapy. This is still unproven.</p></div>
+      </div>
+      <p>
+        And <b>how</b>? Air flowing through vocal folds that have special heavy pads.
+        They flap about 25 times a second on both the in-breath and the out-breath,
+        possibly with the brain helping keep the rhythm.
+      </p>
+      <p class="back-to-cat"><a href="#cat">Go back and pet the cat one more time ↑</a></p>
+    </section>
+
+    <section class="sources" id="sources">
+      <h3>Sources</h3>
+      <ol>
+        <li>Herbst, C. T. et al. (2023). <a href="https://doi.org/10.1016/j.cub.2023.09.014">Domestic cat larynges can produce purring frequencies without neural input.</a> <i>Current Biology</i> 33, 4727–4732.</li>
+        <li>University of Vienna (2023). <a href="https://medienportal.univie.ac.at/en/media/recent-press-releases/detailansicht-en/artikel/cats-purr-differently-than-previously-thought">Cats purr differently than previously thought.</a></li>
+        <li>McComb, K. et al. (2009). The cry embedded within the purr. <i>Current Biology</i> 19(13), R507–R508. Summary: <a href="https://www.eurekalert.org/news-releases/728618">EurekAlert</a>.</li>
+        <li>Lyons, L. A. <a href="https://www.scientificamerican.com/article/why-do-cats-purr/">Why do cats purr?</a> <i>Scientific American</i>.</li>
+        <li>von Muggenthaler, E. (2001). The felid purr: a healing mechanism? Summary: <a href="https://www.bksv.com/catspurr">Brüel &amp; Kjær</a>.</li>
+        <li>Library of Congress. <a href="https://www.loc.gov/everyday-mysteries/zoology/item/why-and-how-do-cats-purr/">Why and how do cats purr?</a></li>
+        <li><a href="https://en.wikipedia.org/wiki/Purr">Purr</a>, Wikipedia (hyoid, roaring vs purring cats, snow leopard).</li>
+        <li>Keele University (2017). <a href="https://www.keele.ac.uk/pressreleases/2017/do-cats-purr-when-humans-arent-around.php">Do cats purr when humans aren't around?</a></li>
+      </ol>
+    </section>
+  </main>
+
+  <footer>
+    Made by Rajveer Sanghvi for the
+    <a href="https://explorables.hackclub.com/">Hack Club Explorables Challenge</a>.
+    All drawings and sounds are made with code, live in your browser.
+  </footer>
+
+  <!-- Scripts. audio.js must load first because the others use it. -->
+  <script src="js/audio.js"></script>
+  <script src="js/cat.js"></script>
+  <script src="js/purr-wave.js"></script>
+  <script src="js/folds.js"></script>
+  <script src="js/detective.js"></script>
+  <script src="js/mixer.js"></script>
+  <script src="js/healing.js"></script>
+  <script src="js/sorter.js"></script>
+</body>
+</html>

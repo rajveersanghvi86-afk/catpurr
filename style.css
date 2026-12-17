@@ -1,0 +1,239 @@
+/* ===========================================================
+   Why Do Cats Purr? Styles
+   Colours are stored as CSS variables so they're easy to change.
+   =========================================================== */
+:root {
+  --paper: #f7f0e4;      /* page background */
+  --paper-2: #efe4d2;    /* widget background */
+  --ink: #2b2119;        /* main text */
+  --ink-soft: #6b5a4a;   /* secondary text */
+  --ginger: #e0853a;     /* cat fur, main accent */
+  --ginger-dark: #b85f1f;
+  --cream: #f9dcb8;      /* light fur */
+  --purr: #2f8f83;       /* the "purr zone" colour */
+  --cry: #c2416b;        /* the hidden cry colour */
+  --bone: #8a7a66;
+  --radius: 14px;
+  --serif: "Source Serif 4", Georgia, serif;
+  --display: "Fraunces", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 19px;
+  line-height: 1.65;
+  /* a very faint paper grain made from a gradient */
+  background-image: radial-gradient(rgba(43,33,25,0.035) 1px, transparent 1px);
+  background-size: 6px 6px;
+}
+
+h1, h2, h3, h4 { font-family: var(--display); line-height: 1.15; margin: 0 0 0.5em; }
+h1 { font-size: clamp(2.6rem, 7vw, 4.6rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 600; }
+h3 { font-size: 1.4rem; font-weight: 600; margin-top: 1.6em; }
+h1 em, h2 em { color: var(--ginger-dark); font-style: italic; }
+a { color: var(--ginger-dark); }
+b { font-weight: 600; }
+
+/* ---------- Layout ---------- */
+.hero, .chapter, .sources, footer {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 0 22px;
+}
+.hero { padding-top: 70px; padding-bottom: 30px; text-align: center; }
+.lede { font-size: 1.15rem; color: var(--ink-soft); max-width: 620px; margin: 0 auto 10px; }
+.kicker, .chapter-num {
+  font-family: var(--mono);
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-size: 0.75rem;
+  color: var(--ginger-dark);
+  margin: 0 0 10px;
+}
+.chapter { padding-top: 70px; padding-bottom: 20px; border-top: 1px dashed rgba(43,33,25,0.18); margin-top: 40px; }
+.small { font-size: 0.85rem; color: var(--ink-soft); }
+.center { text-align: center; }
+.note { margin-top: 6px; }
+.hint { font-size: 0.9rem; color: var(--ink-soft); }
+
+/* ---------- Sound toggle ---------- */
+.sound-toggle {
+  position: fixed; top: 14px; right: 14px; z-index: 50;
+  display: flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 0.8rem;
+  background: var(--ink); color: var(--paper);
+  border: none; border-radius: 999px; padding: 8px 14px; cursor: pointer;
+}
+.sound-toggle .dot { width: 10px; height: 10px; border-radius: 50%; background: #777; }
+.sound-toggle[aria-pressed="true"] .dot { background: #4fd1a5; box-shadow: 0 0 8px #4fd1a5; }
+
+/* ---------- The cat ---------- */
+.pet-stage { margin: 30px auto 10px; max-width: 520px; }
+#cat { width: 100%; height: auto; cursor: grab; touch-action: none; user-select: none; }
+.fur { fill: var(--ginger); stroke: var(--ginger); }
+.fur-light { fill: var(--cream); }
+.stripe { fill: none; stroke: var(--ginger-dark); stroke-width: 7; stroke-linecap: round; }
+.ear-in { fill: #f4b38a; }
+.eye { fill: #d8e86a; stroke: var(--ink); stroke-width: 2; }
+.pupil { fill: var(--ink); }
+.lid { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; }
+.nose { fill: #d9667a; }
+.mouth { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.whiskers path { stroke: #fff6ea; stroke-width: 1.6; }
+
+/* When purring, the whole cat shakes very slightly, very fast */
+#cat.purring #catBody { animation: purr-shake 0.08s linear infinite; }
+@keyframes purr-shake {
+  0% { transform: translate(0, 0); }
+  25% { transform: translate(0.6px, -0.4px); }
+  50% { transform: translate(0, 0.5px); }
+  75% { transform: translate(-0.6px, -0.3px); }
+  100% { transform: translate(0, 0); }
+}
+.purr-bubble {
+  font-family: var(--display); font-style: italic; font-weight: 600;
+  fill: var(--ginger-dark);
+  animation: float-up 1.6s ease-out forwards;
+}
+@keyframes float-up {
+  from { opacity: 0.9; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(-50px); }
+}
+figcaption { font-size: 0.95rem; }
+.meter { height: 10px; background: var(--paper-2); border-radius: 99px; overflow: hidden; margin: 10px auto 6px; max-width: 320px; }
+.meter-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--ginger), var(--purr)); transition: width 0.15s; }
+.status { font-family: var(--mono); font-size: 0.85rem; color: var(--ink-soft); }
+
+/* ---------- Widgets (the interactive boxes) ---------- */
+.widget {
+  background: var(--paper-2);
+  border-radius: var(--radius);
+  padding: 18px;
+  margin: 22px 0;
+  box-shadow: 0 1px 0 rgba(43,33,25,0.08), 0 12px 30px -18px rgba(43,33,25,0.35);
+}
+canvas { width: 100%; height: auto; display: block; background: #fffaf2; border-radius: 10px; }
+.controls { margin-top: 14px; display: flex; flex-direction: column; gap: 8px; }
+.controls label { font-size: 0.95rem; }
+.num { font-family: var(--mono); font-weight: 600; color: var(--ginger-dark); }
+input[type="range"] { width: 100%; accent-color: var(--ginger); height: 28px; }
+input[type="range"]:disabled { opacity: 0.4; }
+.check { display: flex; gap: 8px; align-items: flex-start; font-size: 0.9rem; cursor: pointer; }
+.check input { margin-top: 6px; accent-color: var(--ginger); }
+.locked { opacity: 0.45; }
+.tag {
+  display: inline-block; font-family: var(--mono); font-size: 0.72rem;
+  background: var(--ink); color: var(--paper); padding: 2px 8px; border-radius: 99px; vertical-align: middle;
+}
+
+.btn {
+  font-family: var(--serif); font-size: 0.95rem;
+  background: var(--ink); color: var(--paper);
+  border: 2px solid var(--ink); border-radius: 10px;
+  padding: 8px 14px; cursor: pointer; transition: transform 0.1s, background 0.15s;
+}
+.btn:hover { transform: translateY(-1px); }
+.btn:active { transform: translateY(1px); }
+.btn.ghost { background: transparent; color: var(--ink); }
+.btn.ghost:not(.selected):not(.right):not(.wrong):hover { background: rgba(43,33,25,0.07); }
+.btn:disabled { cursor: default; transform: none; }
+.btn.selected { background: var(--ginger); border-color: var(--ginger); color: #fff; }
+.btn.right { background: var(--purr); border-color: var(--purr); color: #fff; }
+.btn.wrong { background: transparent; border-color: var(--cry); color: var(--cry); }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-row.center { justify-content: center; }
+.comment { min-height: 1.6em; font-style: italic; color: var(--ink); margin: 4px 0 0; }
+
+.breath { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; font-size: 0.9rem; }
+.breath-arrow { font-family: var(--mono); background: var(--ink); color: var(--paper); border-radius: 8px; padding: 2px 10px; min-width: 70px; text-align: center; }
+
+.try {
+  border-left: 4px solid var(--ginger);
+  background: rgba(224,133,58,0.08);
+  padding: 12px 16px; border-radius: 0 10px 10px 0; margin: 20px 0;
+}
+
+/* ---------- Vocal fold widget ---------- */
+.fold-widget { display: grid; grid-template-columns: 1fr; gap: 10px; }
+.fold-view canvas { max-width: 420px; margin: 0 auto; }
+.freq-out { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; }
+.big-num { font-family: var(--mono); font-size: 2.2rem; font-weight: 600; color: var(--ink); }
+.unit { font-family: var(--mono); color: var(--ink-soft); }
+.freq-bar { position: relative; height: 26px; background: #fffaf2; border-radius: 8px; overflow: hidden; }
+.zone { position: absolute; top: 0; bottom: 0; }
+.purr-zone { background: rgba(47,143,131,0.45); }
+.human-zone { background: rgba(43,33,25,0.12); }
+.meow-zone { background: rgba(194,65,107,0.25); }
+.freq-marker { position: absolute; top: -2px; bottom: -2px; width: 4px; background: var(--ink); border-radius: 2px; transition: left 0.15s; }
+.freq-labels { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 0.7rem; }
+
+.reveal {
+  background: #fffaf2; border: 2px solid var(--purr); border-radius: var(--radius);
+  padding: 4px 20px 14px; margin: 24px 0; animation: pop 0.4s ease-out;
+}
+.reveal h3 { margin-top: 0.8em; color: var(--purr); }
+@keyframes pop { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: scale(1); } }
+
+/* ---------- Detective ---------- */
+.case-head { display: flex; justify-content: space-between; margin-bottom: 8px; }
+.case-text { font-size: 1.1rem; min-height: 3.2em; }
+.options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.options .btn { text-align: left; }
+
+/* ---------- Sorter ---------- */
+.bins { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+.bin { background: #fffaf2; border-radius: 10px; padding: 10px; min-height: 150px; }
+.bin h4 { font-size: 1rem; text-align: center; margin-bottom: 8px; }
+.bin[data-bin="purr"] h4 { color: var(--purr); }
+.bin[data-bin="roar"] h4 { color: var(--cry); }
+.bin-items { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.chip {
+  font-family: var(--serif); font-size: 0.9rem;
+  background: var(--paper-2); border: 2px solid var(--ink); border-radius: 99px;
+  padding: 4px 12px; cursor: pointer;
+}
+.chip.right { border-color: var(--purr); background: rgba(47,143,131,0.15); }
+.chip.wrong { border-color: var(--cry); background: rgba(194,65,107,0.12); }
+
+.hyoid { width: 100%; height: auto; }
+.svg-label { font-family: var(--display); font-weight: 600; font-size: 18px; fill: var(--ink); }
+.svg-small { font-family: var(--mono); font-size: 12px; fill: var(--ink-soft); }
+.bone rect, .bone-solo { fill: #efe6d6; stroke: var(--bone); stroke-width: 2.5; }
+.ligament { fill: none; stroke: var(--cry); stroke-width: 5; stroke-dasharray: 3 5; stroke-linecap: round; }
+.larynx { fill: rgba(47,143,131,0.25); stroke: var(--purr); stroke-width: 2.5; }
+
+/* ---------- Answer cards ---------- */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 20px 0; }
+.card { background: var(--paper-2); border-radius: var(--radius); padding: 14px 16px; border-top: 5px solid var(--ginger); }
+.card h4 { margin-bottom: 4px; }
+.card p { margin: 0; font-size: 0.92rem; }
+.card.maybe { border-top-color: var(--bone); border-top-style: dashed; }
+.back-to-cat { text-align: center; font-family: var(--mono); font-size: 0.9rem; }
+
+.sources { padding-top: 40px; font-size: 0.85rem; color: var(--ink-soft); }
+.sources li { margin-bottom: 6px; }
+footer { padding-top: 30px; padding-bottom: 60px; font-size: 0.85rem; color: var(--ink-soft); text-align: center; }
+
+/* ---------- Small screens ---------- */
+@media (max-width: 600px) {
+  body { font-size: 17px; }
+  .options { grid-template-columns: 1fr; }
+  .bins { grid-template-columns: 1fr; }
+  .bin { min-height: 70px; }
+  .freq-labels span:nth-child(3) { display: none; }
+}
+
+/* Respect people who turn off animations in their device settings */
+@media (prefers-reduced-motion: reduce) {
+  #cat.purring #catBody { animation: none; }
+  html { scroll-behavior: auto; }
+}
